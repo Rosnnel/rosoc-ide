@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoSoC IDE · Visor de trazas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;color:#102e39;background:#f1f6f6}
+main{width:min(1080px,94%);margin:5vh auto}header,nav,.controls,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}h1{font-size:clamp(24px,4vw,38px);letter-spacing:-.045em;margin:8px 0}p{line-height:1.6;max-width:76ch}
+small,output,.tag{font:600 13px ui-monospace,monospace;letter-spacing:.03em;color:#087265}.tag{background:#d8efe7;padding:8px 13px;border-radius:25px}
+button,select{font:inherit;border:1px solid #cad7d9;background:white;border-radius:7px;padding:8px 14px;cursor:pointer;color:inherit}
+button:hover,select:hover{border-color:#087265}button[aria-pressed=true]{background:#09675e;color:white}
+nav{margin:25px 0 16px}.screen{background:#102736;border-radius:14px;color:white;overflow:hidden;padding:10px 0}
+canvas{width:100%;display:block;cursor:crosshair;touch-action:pan-y}.controls{padding:18px 0}input{accent-color:#087265;flex:1;min-width:100px}
+footer{border-top:1px solid #cfdddc;margin-top:25px;padding:16px 0;font-size:14px}a{color:#09675e}
+@media(max-width:550px){button,select{padding:7px 10px;font-size:14px}nav{gap:6px}.controls input{order:5;flex-basis:100%}}
+</style></head>
+<body><main>
+<header><div><small>RoSoC IDE / LABORATORIO DIGITAL</small><h1>Visor de trazas</h1></div><span class="tag">Simulación guardada</span></header>
+<nav aria-label="Ejercicio">
+<button data-id="spi">SPI</button><button data-id="pwm">PWM</button><button data-id="uart0">UART</button><button data-id="asm">Ensamblador</button>
+</nav>
+<div class="screen"><canvas id="plot" aria-label="Señales digitales de la práctica"></canvas></div>
+<div class="controls">
+<button id="back" aria-label="Ciclo anterior">−1</button><button id="next" aria-label="Ciclo siguiente">+1</button>
+<input id="slider" type="range" min="0" aria-label="Posición del cursor">
+<output id="at" for="slider"></output>
+<select id="span" aria-label="Ciclos visibles"><option value="32">32 ciclos</option><option selected value="128">128 ciclos</option><option value="512">512 ciclos</option><option value="2048">Todo</option></select>
+</div>
+<p id="guide"></p>
+<p>Selecciona un ciclo en la gráfica o mueve el cursor con las flechas del teclado sobre el deslizador. X indica un valor desconocido y Z indica alta impedancia.</p>
+<footer><span>Rosnnel Moncada · RoSoC</span><a href="practicas.csv">Resultados de 19 prácticas</a><a href="LICENSE">Condiciones de uso</a></footer>
+</main><script src="trazas.js"></script><script src="visor.js"></script></body></html>
