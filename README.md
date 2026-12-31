@@ -1,20 +1,14 @@
-# RoSoC IDE · Visualización de señales de simulación
+# RoSoC IDE · Visor de señales digitales
 
-Cuando se transmite un dato de un circuito a otro se puede comprobar si el valor recibido corresponde al que se envió. Sin embargo, si los valores son diferentes, para establecer en qué momento se presentó la diferencia es necesario observar cómo varió cada una de las señales durante la transmisión.
+RoSoC IDE es un visor de señales digitales que permite seguir, ciclo a ciclo, la ejecución de instrucciones y el funcionamiento de los periféricos de [RoSoC](https://github.com/Rosnnel/RoSoC). En esta edición se incluyen cuatro capturas de simulación correspondientes a la ejecución de un programa en ensamblador, la generación de una señal PWM y las comunicaciones SPI y UART.
 
-En la simulación de un circuito digital es posible registrar estos cambios y representarlos en función del tiempo. Al presentar las formas de onda sobre un mismo eje se puede determinar, por ejemplo, si el dato ya se encontraba disponible en el instante en que el receptor lo leyó.
+El [visor](visor.js) presenta sobre un mismo eje de tiempo las señales de cada práctica. Al ubicar el cursor sobre un ciclo de reloj se puede consultar el valor que tenía cada señal en ese instante. Esto permite determinar, por ejemplo, qué dato se encontraba en la línea de transmisión de la interfaz SPI cuando se presentó un flanco del reloj serial.
 
-En [RoSoC](https://github.com/Rosnnel/RoSoC) el procesador ejecuta las instrucciones del programa y se comunica con los dispositivos externos mediante circuitos denominados periféricos. Para transmitir una palabra por una interfaz serial síncrona (SPI), el procesador escribe el dato en el periférico. A partir de esta escritura se generan los pulsos de reloj que permiten transferir uno a uno los bits de la palabra. La escritura y la transmisión ocupan entonces intervalos de tiempo diferentes.
+## Consulta de las señales
 
-Para observar este tipo de relaciones en RoSoC IDE se seleccionaron cuatro segmentos de las simulaciones. El [visor](visor.js) representa las muestras almacenadas en [trazas.js](trazas.js), por lo cual se pueden consultar las señales sin conectar la tarjeta de desarrollo.
+Para utilizar el visor se descarga el repositorio y se abre [index.html](index.html) en el navegador. Los archivos `visor.js` y [trazas.js](trazas.js) deben permanecer en la misma carpeta. Las muestras se leen del segundo archivo, por lo que se pueden examinar las capturas sin conectar la tarjeta de desarrollo.
 
-## Manejo del visor
-
-Se debe descargar el repositorio completo y abrir [index.html](index.html) en el navegador, conservando los dos archivos JavaScript en la misma carpeta. Al seleccionar una práctica se presenta una línea vertical que permite identificar el ciclo correspondiente a los valores mostrados a la izquierda de la gráfica. El cursor se puede desplazar sobre la gráfica o mediante los botones de avance y retroceso.
-
-En una señal modulada por ancho de pulso (PWM) se modifica el tiempo durante el cual la salida permanece en alto dentro de cada periodo. Para medir uno de los intervalos de la señal se pueden ubicar dos transiciones consecutivas. Al seleccionar la opción **Todo** en la captura de PWM se observa que la salida cambia a cero en el ciclo 2036 y retorna a uno en el ciclo 3316. Por lo tanto, permanece en bajo durante 1280 ciclos de reloj. Para determinar el periodo completo de la señal se requerirían dos flancos consecutivos de la misma polaridad. Esta captura únicamente permite medir el intervalo entre los dos flancos disponibles.
-
-En la tabla se indican los ciclos en los que se puede iniciar la observación de cada captura. En SPI se compara el dato transmitido (MOSI) con el reloj (SCK). En la comunicación serial asíncrona (UART) se observa directamente la entrada del receptor. En la ejecución del programa se identifica el instante en que el procesador da por terminada una instrucción, evento conocido como retiro.
+Al seleccionar una práctica se presenta una línea vertical que indica el ciclo de reloj al cual corresponden los valores mostrados a la izquierda. El cursor se desplaza sobre la gráfica o mediante los botones de avance y retroceso. Los siguientes ciclos permiten localizar los primeros eventos de interés en cada captura.
 
 | Captura | Señal | Referencia para iniciar la observación |
 |---|---|---|
@@ -23,12 +17,16 @@ En la tabla se indican los ciclos en los que se puede iniciar la observación de
 | UART | RX0 | En el ciclo 2000 se presenta el primer flanco de bajada de la captura. |
 | Ensamblador | retire | En el ciclo 12 se observa la activación de la señal de retiro. |
 
-Los valores X y Z identifican respectivamente un estado desconocido y una condición de alta impedancia. La ventana seleccionada modifica el número de ciclos que se presentan en pantalla y conserva las muestras originales.
+En la práctica de modulación por ancho de pulso, al seleccionar **Todo** se observa que la salida pasa a cero en el ciclo 2036 y retorna a uno en el ciclo 3316. La diferencia entre ambos instantes indica que la señal permaneció en bajo durante 1280 ciclos de reloj. Para medir el periodo se requeriría observar además el siguiente flanco de bajada o el flanco de subida anterior.
 
-## Resultados de las prácticas
+Al reducir la ventana se amplía la representación de un intervalo conservando las muestras originales. Los valores X y Z indican un valor desconocido y una condición de alta impedancia, respectivamente.
 
-El [registro de las 19 prácticas](practicas.csv) presenta los ciclos de reloj, las instrucciones retiradas y el espacio ocupado en la memoria de programa. Para las configuraciones `serie` y `paralelo` se registraron 40.649 instrucciones en ambos casos. La primera ejecución requirió 189.768 ciclos y la segunda 161.992. Aunque se retiró la misma cantidad de instrucciones, la segunda ejecución requirió 27.776 ciclos menos. Para expresar esta diferencia en unidades de tiempo, si se utiliza el mismo reloj en las dos configuraciones, se multiplica el número de ciclos de diferencia por el periodo del reloj.
+## Ejecución de programas en RoSoC
 
-Esta edición del IDE reproduce las capturas almacenadas. Las pruebas del procesador y de los periféricos se pueden ejecutar desde los repositorios de [RoSCore](https://github.com/Rosnnel/RoSCore) y [RoSoC](https://github.com/Rosnnel/RoSoC).
+El [registro de las 19 prácticas](practicas.csv) reúne la cantidad de ciclos de reloj, el número de instrucciones retiradas y el espacio ocupado por cada programa en memoria. En las configuraciones `serie` y `paralelo` se retiraron 40.649 instrucciones. La primera ejecución requirió 189.768 ciclos y la segunda 161.992.
+
+Se tienen entonces dos programas con la misma cantidad de instrucciones retiradas y una diferencia de 27.776 ciclos de ejecución. Si ambas configuraciones utilizan la misma frecuencia de reloj, se puede obtener la diferencia de tiempo multiplicando esta cantidad por el periodo del reloj.
+
+Para realizar nuevas simulaciones se pueden consultar los bancos de prueba de [RoSCore](https://github.com/Rosnnel/RoSCore) y [RoSoC](https://github.com/Rosnnel/RoSoC).
 
 Diseño y desarrollo de Rosnnel Moncada. La [licencia de estudio individual](LICENSE) permite estudiar y modificar el material en privado. La docencia institucional que requiera autorización se ofrece mediante licencia de pago. El uso comercial se acuerda por separado.
